@@ -26,6 +26,17 @@ There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.sim
 
 Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
 
+The definition of the commands, including functions that should be called, is configured in: `bluesky.stack.stack.init()`.  For example:
+```
+"CRE": [
+            "CRE acid,type,lat,lon,hdg,alt,spd",
+            "txt,txt,latlon,hdg,alt,spd",
+            bs.traf.create,
+            "Create an aircraft"
+        ],
+```
+Note `bs.traf.create` which corresponds to: `bluesky.traf.traffic.Traffic().create()`.
+
 * A particular flight's information, when created with `CRE`, is maintained in `bluesky.traf.traffic.Traffic()` using `numpy`-based arrays, such as: `lat`, `lon`, `alt`, `hdg`, `trk`, etc.  
 Thus each flight's latitude is stored in one numpy array, longitude in another, and so on.  The function associated with the `CRE` command, `bluesky.traf.traffic.Traffic().create()`, is called when processing the `CRE` command in `bluesky.stack.stack.process()`. 
 * When the altitude of a flight is changed, using `ALT`, this causes `bluesky.traf.autopilot.Autopilot().setalt()` to be called.  This will make a change to an Autopilot() model which maintains similar per-flight-parameter `numpy`-based arrays, for e.g.: `alt`, `vs`, `spd`, `tas`, `trk` (for Flight Management System - directions), as well as other parameters.
