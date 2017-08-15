@@ -38,7 +38,7 @@ simulation.doWork():
 ```
 This is now described in further detail.
 
-Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
+Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  These will have various effects on the overall model (i.e., the set of all bluesky models). 
 
 The definition of the commands, including functions that should be called, is configured in: `bluesky.stack.stack.init()`.  For example:
 ```
