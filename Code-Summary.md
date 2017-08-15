@@ -22,7 +22,7 @@ array([ 0, 20, 30])
 ## Code Summary
 There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.simulation.doWork()`.  This mainly:
 * Processes commands that have been added to a command queue.  Processing is done via: `bluesky.stack.stack.process()`.  This add, deletes, modifies aspects of the flight models.
-* Updates flight traffic within these models, via: `bluesky.traf.traffic.Traffic().update()`.  
+* Updates flight models according to passing of time, via: `bluesky.traf.traffic.Traffic().update()`.  
 
 In summary:
 ```
@@ -30,8 +30,10 @@ simulation.doWork():
 
 |---> stack.process() -> e.g. CRE: traffic.Traffic.create() -> ... `bluesky.traf.autopilot.Autopilot().create()` 
 |                     -> e.g. ALT: traffic.autopilot.Autopilot().setalt()
-|  -> traffic.Traffic().update() -> ... bluesky.traf.autopilot.Autopilot().update()
-|                                -> ...   
+|  -> traffic.Traffic().update() -> ... 
+|                                -> bluesky.traf.autopilot.Autopilot().update()
+|                                -> bluesky.traf.asas.asas.ASAS().update()
+|                                -> ...  Kinematics, Aircraft Performance, Turbulence, etc model updates ...                              
 |__loop__________________________|                             
 ```
 This is now described in further detail.
