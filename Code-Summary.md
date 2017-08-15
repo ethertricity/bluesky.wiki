@@ -38,7 +38,7 @@ The definition of the commands, including functions that should be called, is co
 Note `bs.traf.create` which corresponds to: `bluesky.traf.traffic.Traffic().create()`.
 
 * A particular flight's information, when created with `CRE`, is maintained in `bluesky.traf.traffic.Traffic()` using `numpy`-based arrays, such as: `lat`, `lon`, `alt`, `hdg`, `trk`, etc.  
-Thus each flight's latitude is stored in one `numpy` array, longitude in another, and so on.  The function associated with the `CRE` command, `bluesky.traf.traffic.Traffic().create()`, is called when processing the `CRE` command in `bluesky.stack.stack.process()`. 
+Thus each flight's latitude is stored in one `numpy` array, longitude in another, and so on.   
 * When the altitude of a flight is changed, using `ALT`, this causes `bluesky.traf.autopilot.Autopilot().setalt()` to be called.  This will make a change to an Autopilot() model which maintains similar per-flight-parameter `numpy`-based arrays, for e.g.: `alt`, `vs`, `spd`, `tas`, `trk` (for Flight Management System - directions), as well as other parameters.
 * The autopilot parameters feed into a set of `bluesky.traf.pilot.Pilot()` parameters.  The `Pilot()` parameters for `alt`, `hdg`, `trk`, `vs`, `spd` are taken either from the autopilot, or the ASAS (Air Separation Assurance System) if this is currently 'active'.  ASAS is used for collision detection and resolution.  The flight parameters maintained in `Pilot()` in turn feed into those maintained in `bluesky.traf.traffic.Traffic()`, which are the _definitive parameters_ maintained for each flight.
 
