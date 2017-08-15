@@ -1,5 +1,5 @@
 ## Numpy-based Arrays
-`numpy`-based arrays are used heavily throughout the bluesky code.  These arrays allow for bulk operations to be carried out on multiple instances of a model (e.g. corresponding to aircraft or flight parameters). 
+`numpy`-based arrays are used heavily throughout the bluesky code.  These arrays allow for bulk operations to be carried out on multiple instances of model parameters (e.g. aircraft or flight parameters). 
 
 As an example:
 ```
@@ -19,9 +19,9 @@ Use the `baz` indices to set `foo` selectively to `bar`.
 array([ 0, 20, 30])
 ```
 
-## Summary
+## Code Summary
 There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.simulation.doWork()`.  This mainly:
-* Processes commands that have been added to a command queue, via: `bluesky.stack.stack.process()`.
+* Processes commands that have been added to a command queue.  Processing is done via: `bluesky.stack.stack.process()`.
 * Updates modelled flights, via: `bluesky.traf.traffic.Traffic().update()`.
 
 Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
@@ -35,11 +35,11 @@ The definition of the commands, including functions that should be called, is co
             "Create an aircraft"
         ],
 ```
-Note `bs.traf.create` which corresponds to: `bluesky.traf.traffic.Traffic().create()`.
+Here, `bs.traf.create` corresponds to: `bluesky.traf.traffic.Traffic().create()`.
 
 * A particular flight's information, when created with `CRE`, is maintained in `bluesky.traf.traffic.Traffic()` using `numpy`-based arrays, such as: `lat`, `lon`, `alt`, `hdg`, `trk`, etc.  
-Thus each flight's latitude is stored in one `numpy` array, longitude in another, and so on.   
-* When the altitude of a flight is changed, using `ALT`, this causes `bluesky.traf.autopilot.Autopilot().setalt()` to be called.  This will make a change to an `Autopilot()` model which maintains similar per-flight-parameter `numpy`-based arrays, for e.g.: `alt`, `vs`, `spd`, `tas`, `trk` (for Flight Management System - directions), as well as other parameters.
+Thus all flight latitudes are stored in one `numpy` array, longitude in another, and so on.   
+* When the altitude of a flight is changed, using the `ALT` command, the function `bluesky.traf.autopilot.Autopilot().setalt()` is called.  This makes changes to an `Autopilot()` model which maintains similar per-flight-parameter `numpy`-based arrays, for e.g.: `alt`, `vs`, `spd`, `tas`, `trk` (for Flight Management System - directions), as well as other parameters.
 * The autopilot parameters feed into a set of `bluesky.traf.pilot.Pilot()` parameters.  The `Pilot()` parameters for `alt`, `hdg`, `trk`, `vs`, `spd` are taken either from the autopilot, or the ASAS (Air Separation Assurance System) if this is currently 'active'.  ASAS is used for collision detection and resolution.  The flight parameters maintained in `Pilot()` in turn feed into those maintained in `bluesky.traf.traffic.Traffic()`, which are the _definitive parameters_ maintained for each flight.
 
 ### Effects of flight creation
