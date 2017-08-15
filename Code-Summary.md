@@ -43,7 +43,7 @@ Thus each flight's latitude is stored in one numpy array, longitude in another, 
 * The autopilot parameters feed into a set of `bluesky.traf.pilot.Pilot()` parameters.  The `Pilot()` parameters for `alt`, `hdg`, `trk`, `vs`, `spd` are taken either from the autopilot, or the ASAS (Air Separation Assurance System) if this is currently 'active'.  ASAS is used for collision detection and resolution.  The flight parameters maintained in `Pilot()` in turn feed into those maintained in `bluesky.traf.traffic.Traffic()`, which are the _definitive parameters_ maintained for each flight.
 
 ### Effects of flight creation
-When a flight is created, the `bluesky.traf.traffic.Traffic()` model (i.e. its `numpy`-based arrays) is extended to accommodate the new flight.  As part of the creation of the flight, other models are also extended by means of calling their respective `create()` functions, as part of `bluesky.traf.traffic.Traffic().create()`:
+When a flight is created, the `bluesky.traf.traffic.Traffic()` model (i.e. its `numpy`-based arrays) is extended to accommodate the new flight.  As part of the creation of the flight, other models are also extended by means of calling their respective `create()` functions:
 * `bluesky.traf.autopilot.Autopilot()`
 * `bluesky.traf.activewpdata.ActiveWaypoint()`
 * `bluesky.traf.pilot.Pilot()`
