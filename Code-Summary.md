@@ -21,8 +21,20 @@ array([ 0, 20, 30])
 
 ## Code Summary
 There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.simulation.doWork()`.  This mainly:
-* Processes commands that have been added to a command queue.  Processing is done via: `bluesky.stack.stack.process()`.
-* Updates modelled flights, via: `bluesky.traf.traffic.Traffic().update()`.
+* Processes commands that have been added to a command queue.  Processing is done via: `bluesky.stack.stack.process()`.  This add, deletes, modifies aspects of the flight models.
+* Updates flight traffic within these models, via: `bluesky.traf.traffic.Traffic().update()`.  
+
+In summary:
+```
+simulation.doWork():
+
+|---> stack.process() -> e.g. CRE: traffic.Traffic.create() -> ... `bluesky.traf.autopilot.Autopilot().create()` 
+|                     -> e.g. ALT: traffic.autopilot.Autopilot().setalt()
+|  -> traffic.Traffic().update() -> ... bluesky.traf.autopilot.Autopilot().update()
+|                                -> ...   
+|__loop__________________________|                             
+```
+This is now described in further detail.
 
 Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
 
@@ -62,33 +74,33 @@ Note the `Atmosphere` update is array-based meaning that the `Temp` parameter, f
 
 ```
     #---------- Atmosphere --------------------------------
-    self.p, self.rho, self.Temp = vatmos(self.alt)
+    p, rho, Temp = vatmos(alt)
 
     #---------- ADSB Update -------------------------------
-    self.adsb.update(simt)
+    bluesky.traf.adsbmodel.ADSB.update(simt)
 
     #---------- Fly the Aircraft --------------------------
-    self.ap.update(simt)
-    self.asas.update(simt)
-    self.pilot.FMSOrAsas()
+    bluesky.traf.autopilot.Autopilot().update(simt)
+    bluesky.traf.asas.asas.ASAS().update(simt)
+    bluesky.traf.pilot.FMSOrAsas()
 
     #---------- Limit Speeds ------------------------------
-    self.pilot.FlightEnvelope()
+    bluesky.traf.pilot.FlightEnvelope()
 
     #---------- Kinematics --------------------------------
-    self.UpdateAirSpeed(simdt, simt)
-    self.UpdateGroundSpeed(simdt)
-    self.UpdatePosition(simdt)
+    bluesky.traf.Traffic().UpdateAirSpeed(simdt, simt)
+    bluesky.traf.Traffic().UpdateGroundSpeed(simdt)
+    bluesky.traf.Traffic().UpdatePosition(simdt)
 
     #---------- Performance Update ------------------------
-    self.perf.perf(simt)
+    bluesky.traf.perf.Perf().perf(simt)
 
     #---------- Simulate Turbulence -----------------------
-    self.Turbulence.Woosh(simdt)
+    bluesky.traf.turbulence.Turbulence().Woosh(simdt)
 
     #---------- Aftermath ---------------------------------
-    self.trails.update(simt)
-    self.area.check(simt)
+    bluesky.traf.trails.Trails().update(simt)
+    bluesky.traf.area.Area().check(simt)
 ```
 Thus, there are successive updates made to various models, some of which feed one into another.  This results ultimately in updates to the overall set of parameters maintained for flights in `bluesky.traf.traffic.Traffic()`.    
  
