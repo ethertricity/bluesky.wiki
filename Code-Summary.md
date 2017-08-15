@@ -66,6 +66,7 @@ When a flight is created, the `bluesky.traf.traffic.Traffic()` model (i.e. its `
 * `bluesky.traf.asas.asas.ASAS()`
 * `bluesky.traf.perf.Perf()`
 * `bluesky.traf.trails.Trails()`
+
 Each of these maintain `numpy`-based arrays capturing various flight parameters. 
 
 ### Effects of flight model update
