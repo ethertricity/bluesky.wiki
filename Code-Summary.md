@@ -90,5 +90,5 @@ Note the `Atmosphere` update is array-based meaning that the `Temp` parameter, f
     self.trails.update(simt)
     self.area.check(simt)
 ```
-_Thus, there are successive updates made to various models, some of which feed one into another.  This results ultimately into updates to the overall set of parameters maintained for flights in_ `bluesky.traf.traffic.Traffic()`.    
+Thus, there are successive updates made to various models, some of which feed one into another.  This results ultimately into updates to the overall set of parameters maintained for flights in `bluesky.traf.traffic.Traffic()`.    
  
