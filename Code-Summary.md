@@ -1,10 +1,4 @@
-# Principle Aspects
-There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.simulation.doWork()`.  This mainly:
-* Processes commands that have been added to a command queue, via: `bluesky.stack.stack.process()`.
-* Updates modelled flights, via: `bluesky.traf.traffic.update()`.
-
-Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
-
+## Numpy-based Arrays
 `numpy`-based arrays are used heavily throughout the bluesky code.  These arrays allow for bulk operations to be carried out on multiple instances of a model (e.g. corresponding to aircraft or flight parameters) at the same time. 
 
 As an example:
@@ -25,9 +19,63 @@ Use the `baz` indices to set `foo` selectively to `bar`.
 array([ 0, 20, 30])
 ```
 
-* A particular flight's information, when created with `CRE`, is maintained in `bluesky.traf.traffic.Traffic()` using `numpy`-based arrays, such as: `lat`, `lon`, `alt`, `hdg`, `trk`, etc.  These arrays thus store each flight's latitude in one numpy array, longitude in another, and so on.
-* When the altitude of a flight is changed, using `ALT`, this causes `bluesky.traf.autopilot.setalt()` to be called.  This will make a change to an Autopilot() model which maintains similar per-flight `numpy`-based arrays, for parameters such as: `alt`, `vs`, `spd`, `tas`, `trk` (for FMS - Flight Management System -directions).
-* The autopilot parameters feed into a set of `bluesky.traf.pilot.Pilot()` parameters, modelled similarly per-flight, using `numpy` arrays.  The Pilot() parameters for `alt`, `hdg`, `trk`, `vs`, `spd` are taken either from the auto-pilot, or the ASAS (Air Separation Assurance System) if there is currently 'active'.  The flight parameters maintained in `Pilot()` in turn feed into those maintained in `bluesky.traf.traffic.Traffic()`, which are the _definitive parameters_ maintained for each flight.
+## Summary
+There is a main processing loop that runs indefinitely in: `bluesky.sim.qtgl.simulation.doWork()`.  This mainly:
+* Processes commands that have been added to a command queue, via: `bluesky.stack.stack.process()`.
+* Updates modelled flights, via: `bluesky.traf.traffic.update()`.
 
+Each command, such as: `CRE` or `ALT`, has an associated function that is called during `bluesky.stack.stack.process()`.  This will have an effect on the overall model. 
+
+* A particular flight's information, when created with `CRE`, is maintained in `bluesky.traf.traffic.Traffic()` using `numpy`-based arrays, such as: `lat`, `lon`, `alt`, `hdg`, `trk`, etc.  These arrays thus store each flight's latitude in one numpy array, longitude in another, and so on.  The function associated with the `CRE` command is: `bluesky.traf.traffic.Traffic().create()` It is called when processing the `CRE` command in `bluesky.stack.stack.process()`. 
+* When the altitude of a flight is changed, using `ALT`, this causes `bluesky.traf.autopilot.setalt()` to be called.  This will make a change to an Autopilot() model which maintains similar per-flight `numpy`-based arrays, for parameters such as: `alt`, `vs`, `spd`, `tas`, `trk` (for FMS - Flight Management System -directions), as well as other parameters.
+* The autopilot parameters feed into a set of `bluesky.traf.pilot.Pilot()` parameters, modelled similarly per-flight, using `numpy` arrays.  The Pilot() parameters for `alt`, `hdg`, `trk`, `vs`, `spd` are taken either from the auto-pilot, or the ASAS (Air Separation Assurance System) if this is currently 'active'.  ASAS is used for collision detection and resolution.  The flight parameters maintained in `Pilot()` in turn feed into those maintained in `bluesky.traf.traffic.Traffic()`, which are the _definitive parameters_ maintained for each flight.
+
+When a flight is created, its `numpy`-based arrays are extended to accommodate the `bluesky.traf.traffic.Traffic()`-specific flight parameters.  In turn, the following models are also extend by means of calling their respective `create()` functions:
+* `bluesky.traf.autopilot.Autopilot()`
+* `bluesky.traf.activewpdata.ActiveWaypoint()`
+* `bluesky.traf.pilot.Pilot()`
+* `bluesky.traf.adsbmodel.ADSB()`
+* `bluesky.traf.area.Area()`
+* `bluesky.traf.asas.asas.ASAS()`
+* `bluesky.traf.perf.Perf()`
+* `bluesky.traf.trails.Trails()`
+Each of these maintain `numpy`-based arrays capturing various flight parameters. 
+
+The flight parameters in `bluesky.traf.traffic.Traffic()` are updated systematically each time `bluesky.traf.traffic.Traffic().update()` is called (see description of main processing loop, at start).
+
+The following functions are called on the various flight models described.
+Note the `Atmosphere` update is array-based meaning that the `Temp` parameter, for example, is updated per-flight for each per-flight altitude, and so on.
+As we can see, different models are systematically updated, which ultimately has effects on the overall state of the model maintained in `bluesky.traf.traffic.Traffic()`.  
+
+```
+    #---------- Atmosphere --------------------------------
+    self.p, self.rho, self.Temp = vatmos(self.alt)
+
+    #---------- ADSB Update -------------------------------
+    self.adsb.update(simt)
+
+    #---------- Fly the Aircraft --------------------------
+    self.ap.update(simt)
+    self.asas.update(simt)
+    self.pilot.FMSOrAsas()
+
+    #---------- Limit Speeds ------------------------------
+    self.pilot.FlightEnvelope()
+
+    #---------- Kinematics --------------------------------
+    self.UpdateAirSpeed(simdt, simt)
+    self.UpdateGroundSpeed(simdt)
+    self.UpdatePosition(simdt)
+
+    #---------- Performance Update ------------------------
+    self.perf.perf(simt)
+
+    #---------- Simulate Turbulence -----------------------
+    self.Turbulence.Woosh(simdt)
+
+    #---------- Aftermath ---------------------------------
+    self.trails.update(simt)
+    self.area.check(simt)
+```
     
 
